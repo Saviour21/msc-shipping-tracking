@@ -1,78 +1,309 @@
-// ===================================
-// SHIPPING TRACKER - JAVASCRIPT
-// Route: Jakarta, Indonesia to Tokyo, Japan
-// ===================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-// 1. Shipment route map
+<title>Mediterranean Shipping Company</title>
 
-const map = L.map('map').setView([15, 125], 3);
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
+<style>
+* {
+    box-sizing: border-box;
+}
 
+body {
+    margin: 0;
+    padding: 25px 12px;
+    background: #e9eaf0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #171717;
+}
 
-// 2. Shipment locations
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: #fff;
+    padding: 40px 45px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+}
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    margin: 15px 0 22px;
+    font-weight: 700;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 17px;
+    margin-bottom: 27px;
+}
+
+input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 12px 15px;
+    border: 1px solid #c4c4c4;
+    border-radius: 5px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #00a83b;
+}
+
+button {
+    display: block;
+    margin: 12px auto 20px;
+    padding: 12px 30px;
+    background: #009c3b;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #007e30;
+}
+
+.progress {
+    width: 100%;
+    height: 23px;
+    background: #c6c8d0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.progress-bar {
+    width: 70%;
+    height: 100%;
+    background: #00a83b;
+    border-radius: 20px;
+}
+
+.status {
+    text-align: center;
+    font-size: 19px;
+    margin: 25px 0 38px;
+}
+
+.timeline {
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 30px 0;
+    font-size: 18px;
+}
+
+.step-icon {
+    font-size: 21px;
+}
+
+h2 {
+    text-align: center;
+    font-size: 23px;
+    margin: 30px 0 35px;
+}
+
+#map {
+    width: 100%;
+    height: 420px;
+    border: 1px solid #bfc2c9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.delivery {
+    text-align: center;
+    font-size: 19px;
+    margin-top: 35px;
+    padding-bottom: 20px;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 22px 16px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .step {
+        font-size: 15px;
+        margin: 25px 0;
+    }
+
+    #map {
+        height: 330px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Mediterranean Shipping Company</h1>
+
+<p class="subtitle">
+Enter your tracking number to check the status:
+</p>
+
+<input
+type="text"
+id="trackingNumber"
+value="MSC-TRJP-829154"
+placeholder="Enter tracking number"
+>
+
+<button onclick="trackShipment()">Track</button>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="status" id="status">
+Current Status: <b>Demo: In Transit to Japan</b>
+</div>
+
+<div class="timeline">
+
+<div class="step">
+<span class="step-icon">📦</span>
+<span>Package received – Jakarta, Indonesia</span>
+</div>
+
+<div class="step">
+<span class="step-icon">🚢</span>
+<span>Departed port – Indonesia</span>
+</div>
+
+<div class="step">
+<span class="step-icon">🌊</span>
+<span>In transit – International shipment</span>
+</div>
+
+<div class="step">
+<span class="step-icon">✈️</span>
+<span>Arrived sorting facility – Tokyo, Japan</span>
+</div>
+
+<div class="step">
+<span class="step-icon">🚚</span>
+<span>Out for delivery – Japan</span>
+</div>
+
+</div>
+
+<h2>Shipment Route</h2>
+
+<div id="map"></div>
+
+<div class="delivery">
+<b>Estimated Delivery:</b>
+<span>13/03/2026</span>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script>
+
+// JAKARTA TO JAPAN MAP
 
 const indonesia = [-6.2088, 106.8456];
 const japan = [35.6762, 139.6503];
 
+// Create map
 
-// 3. Add location markers
+const map = L.map('map', {
+    scrollWheelZoom: false
+}).setView([15, 125], 3);
 
-L.marker(indonesia)
-    .addTo(map)
-    .bindPopup('<b>Jakarta, Indonesia</b><br>Shipment Origin');
+// Light coloured map tiles
 
-L.marker(japan)
-    .addTo(map)
-    .bindPopup('<b>Tokyo, Japan</b><br>Shipment Destination');
-
-
-// 4. Draw shipment route
-
-const shipmentRoute = L.polyline(
-    [indonesia, japan],
+L.tileLayer(
+    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     {
-        color: 'green',
-        weight: 4,
-        opacity: 0.8
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19
     }
 ).addTo(map);
 
-map.fitBounds(shipmentRoute.getBounds(), {
-    padding: [30, 30]
+// Jakarta marker
+
+L.marker(indonesia)
+.addTo(map)
+.bindPopup('<b>Jakarta, Indonesia</b>');
+
+// Japan marker
+
+L.marker(japan)
+.addTo(map)
+.bindPopup('<b>Tokyo, Japan</b>');
+
+// Shipment route
+
+const route = L.polyline(
+    [indonesia, japan],
+    {
+        color: '#00a83b',
+        weight: 4,
+        opacity: 0.85
+    }
+).addTo(map);
+
+// Fit route inside map
+
+map.fitBounds(route.getBounds(), {
+    padding: [35, 35]
 });
 
-
-// 5. Tracking function
+// Tracking button
 
 function trackShipment() {
 
-    const trackingNumber = document
+    const number = document
         .getElementById('trackingNumber')
         .value.trim();
 
-    if (!trackingNumber) {
+    if (!number) {
         alert('Please enter your tracking number.');
         return;
     }
 
-    // Demo tracking information only
     document.getElementById('status').innerHTML =
-        'Current Status: <b>Demo shipment information</b>';
+    'Current Status: <b>Demo: In Transit to Japan</b>';
 
     document.getElementById('progressBar').style.width = '70%';
 
-    document.getElementById('deliveryDate').innerText =
-        '13/03/2026';
-
 }
 
+</script>
 
-// 6. Default tracking status
-
-document.getElementById('status').innerHTML =
-    'Current Status: <b>Enter a tracking number</b>';
-
-document.getElementById('progressBar').style.width = '0%';
+</body>
+</html>
