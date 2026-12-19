@@ -1,73 +1,78 @@
-<!DOCTYPE html>
-<section class="hero">
-  <h1>MEDITERRANEAN SHIPPING</h1>
-  <p>Shipment Tracking Portal</p>
+// ===================================
+// SHIPPING TRACKER - JAVASCRIPT
+// Route: Jakarta, Indonesia to Tokyo, Japan
+// ===================================
 
-  <form class="search" id="trackingForm">
-    <input
-      id="trackingNumber"
-      type="text"
-      placeholder="Enter your tracking number"
-      required>
-    <button type="submit">TRACK SHIPMENT</button>
-  </form>
-</section>
+// 1. Shipment route map
 
-<main class="container">
+const map = L.map('map').setView([15, 125], 3);
 
-  <section class="card" id="shipmentDetails" hidden>
-    <h2>Shipment Details</h2>
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
 
-    <p><strong>Tracking Number:</strong>
-      <span id="reference"></span>
-    </p>
 
-    <p><strong>Company:</strong>
-      MEDITERRANEAN SHIPPING
-    </p>
+// 2. Shipment locations
 
-    <p><strong>Origin:</strong>
-      Jakarta, Indonesia
-    </p>
+const indonesia = [-6.2088, 106.8456];
+const japan = [35.6762, 139.6503];
 
-    <p><strong>Destination:</strong>
-      Yokohama, Kanagawa, Japan
-    </p>
 
-    <p><strong>Current Location:</strong>
-      Tokyo, Japan
-    </p>
+// 3. Add location markers
 
-    <p><strong>Shipment Status:</strong>
-      <span>Awaiting carrier confirmation</span>
-    </p>
+L.marker(indonesia)
+    .addTo(map)
+    .bindPopup('<b>Jakarta, Indonesia</b><br>Shipment Origin');
 
-    <p class="note">
-      Current location and shipment status must be
-      confirmed by the authorized shipping carrier.
-    </p>
-  </section>
+L.marker(japan)
+    .addTo(map)
+    .bindPopup('<b>Tokyo, Japan</b><br>Shipment Destination');
 
-</main>
 
-<script>
-document.getElementById("trackingForm")
-.addEventListener("submit", function(event) {
-  event.preventDefault();
+// 4. Draw shipment route
 
-  const trackingNumber =
-    document.getElementById("trackingNumber")
-    .value.trim();
+const shipmentRoute = L.polyline(
+    [indonesia, japan],
+    {
+        color: 'green',
+        weight: 4,
+        opacity: 0.8
+    }
+).addTo(map);
 
-  if (!trackingNumber) {
-    alert("Please enter a tracking number.");
-    return;
-  }
-
-  document.getElementById("reference")
-    .textContent = trackingNumber;
-
-  document.getElementById("shipmentDetails")
-    .hidden = false;
+map.fitBounds(shipmentRoute.getBounds(), {
+    padding: [30, 30]
 });
-</script>
+
+
+// 5. Tracking function
+
+function trackShipment() {
+
+    const trackingNumber = document
+        .getElementById('trackingNumber')
+        .value.trim();
+
+    if (!trackingNumber) {
+        alert('Please enter your tracking number.');
+        return;
+    }
+
+    // Demo tracking information only
+    document.getElementById('status').innerHTML =
+        'Current Status: <b>Demo shipment information</b>';
+
+    document.getElementById('progressBar').style.width = '70%';
+
+    document.getElementById('deliveryDate').innerText =
+        '13/03/2026';
+
+}
+
+
+// 6. Default tracking status
+
+document.getElementById('status').innerHTML =
+    'Current Status: <b>Enter a tracking number</b>';
+
+document.getElementById('progressBar').style.width = '0%';
